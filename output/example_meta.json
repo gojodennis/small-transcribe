@@ -1,0 +1,18 @@
+{
+    "file_name": "example.mp3",
+    "duration_seconds": 12.34,
+    "original_size_mb": 0.25,
+    "compressed_size_mb": 0.10,
+    "size_reduction_ratio": 0.40,
+    "whisper_model": "medium",
+    "whisper_language": "hi",
+    "whisper_device": "cpu",
+    "llm_model": "llama3.2:3b",
+    "timings": {
+        "compression_seconds": 0.45,
+        "asr_seconds": 2.34,
+        "llm_seconds": 1.20,
+        "total_seconds": 3.99
+    },
+    "evaluation": null
+}

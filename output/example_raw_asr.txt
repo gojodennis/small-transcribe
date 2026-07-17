@@ -1,0 +1,3 @@
+Janaka uvacha, katham gyanam avapnoti, katham muktir bhavishyati. Vairagyam cha katham praptam, etat bruhi mama prabho.
+Ashtavakra uvacha, muktimmichhasi chet tata, vishayan vishavat tyaja. Kshamarjava daya tosha, satyam piyushavad bhaja.
+this is a simple sentence showing the raw transcription output from the asr pipeline before any llm postprocessing.
