@@ -62,7 +62,7 @@ def run_transcription_pipeline(
         print(f"Warning: Could not unload Ollama model: {e}")
         
     # Load Whisper Model once
-    whisper_model_instance = load_whisper_model(model_size=whisper_model, device="auto")
+    whisper_model_instance,device = load_whisper_model(model_size=whisper_model, device="auto")
 
     # Step 2: Transcribe Compressed Audio (ASR)
     asr_start = time.time()
@@ -70,7 +70,8 @@ def run_transcription_pipeline(
         compressed_path, 
         model_size=whisper_model, 
         model=whisper_model_instance,
-        language=language
+        language=language,
+        device = device
     )
     asr_time = time.time() - asr_start
     
@@ -85,10 +86,11 @@ def run_transcription_pipeline(
         print("\nRunning baseline ASR on original uncompressed file...")
         asr_orig_start = time.time()
         asr_orig_results = transcribe_audio(
-            input_path, 
-            model_size=whisper_model, 
+            input_path,
+            model_size=whisper_model,
             model=whisper_model_instance,
-            language=language
+            language=language,
+            device=device
         )
         print("Baseline ASR complete.")
         

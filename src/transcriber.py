@@ -8,6 +8,7 @@ def load_whisper_model(model_size="small", device="auto"):
     
     Returns:
         WhisperModel: Loaded Whisper model.
+        device_name : device on which model would be used 
     """
     if device == "auto":
         try:
@@ -21,17 +22,17 @@ def load_whisper_model(model_size="small", device="auto"):
             list(model.transcribe(dummy_audio)[0])
             
             print(f"Whisper model '{model_size}' initialized and verified on GPU (CUDA).")
-            return model
+            return model , "cuda"
         except Exception as e:
             print(f"CUDA verification failed ({e}). Falling back to CPU...")
             model = WhisperModel(model_size, device="cpu", compute_type="int8")
             print(f"Whisper model '{model_size}' loaded successfully on CPU (int8).")
-            return model
+            return model , "cpu"
     else:
         compute_type = "float16" if device == "cuda" else "int8"
         model = WhisperModel(model_size, device=device, compute_type=compute_type)
         print(f"Whisper model '{model_size}' loaded on {device} ({compute_type}).")
-        return model
+        return model, device
 
 HINGLISH_INITIAL_PROMPT = (
     "Yeh ek Hinglish spiritual discourse hai jismein Hindi aur English dono "
@@ -79,13 +80,17 @@ def transcribe_audio(
     start_time = time.time()
     
     if model is None:
-        model = load_whisper_model(model_size, device)
-        
-    actual_device = getattr(model, "device", "cuda")
+        loaded_model, actual_device = load_whisper_model(model_size, device)
+    else:
+        loaded_model = model
+        actual_device = device if device != "auto" else getattr(loaded_model, "device", "cpu")
+
+    assert loaded_model is not None, "Whisper model failed to load"
+
     print(f"Transcribing {os.path.basename(audio_path)} using Whisper on {actual_device} (lang={language})...")
     
     try:
-        segments, info = model.transcribe(
+        segments, info = loaded_model.transcribe(
             audio_path,
             beam_size=5,
             language=language,
@@ -94,7 +99,7 @@ def transcribe_audio(
             vad_filter=True, # Uses Silero VAD under the hood
             vad_parameters=dict(min_speech_duration_ms=250)
         )
-        
+
         # Consume segments generator
         raw_segments = []
         text_pieces = []
@@ -109,11 +114,11 @@ def transcribe_audio(
     except Exception as e:
         if actual_device == "cuda" and device == "auto":
             print(f"\nCUDA transcription failed mid-run ({e}). Retrying on CPU...")
-            model = WhisperModel(model_size, device="cpu", compute_type="int8")
+            loaded_model = WhisperModel(model_size, device="cpu", compute_type="int8")
             actual_device = "cpu"
             print(f"Whisper model '{model_size}' loaded successfully on CPU (int8).")
-            
-            segments, info = model.transcribe(
+
+            segments, info = loaded_model.transcribe(
                 audio_path,
                 beam_size=5,
                 language=language,

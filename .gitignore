@@ -24,4 +24,7 @@ env/
 
 # Local user configurations
 .idea/
-.vscode/
+
+# Zed code editor configurations
+.zed/
+.claude/autoharness/
